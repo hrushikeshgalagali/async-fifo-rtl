@@ -12,3 +12,31 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y iverilog yosys
       - run: make ref && make sim && make random && make synth
+  bounded-formal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y yosys z3
+      - run: set -o pipefail; make formal 2>&1 | tee formal.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounded-formal
+          path: |
+            build/formal/
+            formal.log
+  fpga:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y yosys nextpnr-ice40 fpga-icestorm
+      - run: set -o pipefail; make fpga 2>&1 | tee fpga.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ice40-device-build
+          path: |
+            build/fpga/
+            fpga.log
